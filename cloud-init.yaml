@@ -1,0 +1,21 @@
+#cloud-config
+write_files:
+  - path: /etc/systemd/system/web.service
+    content: |
+      [Unit]
+      Description=Web server
+      After=network.target
+
+      [Service]
+      WorkingDirectory=/var/www
+      ExecStart=/usr/bin/python3 -m http.server 80
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - mkdir -p /var/www
+  - echo "Хост номер $(hostname) работает" > /var/www/index.html
+  - systemctl daemon-reload
+  - systemctl enable --now web
